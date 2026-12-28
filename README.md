@@ -20,7 +20,7 @@ Hoover is a skill you install in Claude or ChatGPT, in the browser or in the des
 | **Workspaces** | Browser plugin | Notion or Confluence, open and signed in |
 | **Public presence** | Browser plugin | Your website and public profiles |
 | **Email** | Browser or desktop app | Your mailbox, connected to your AI |
-| **Operations** | Browser or desktop app | Your task, calendar and support tools, connected to your AI |
+| **Operations** | Browser plugin, or browser or desktop app with connected accounts | Your task, calendar and support tools, open and signed in or connected to your AI |
 | **Files on your computer** | Desktop app | The folders you choose |
 | **Finance and engineering** | Desktop app for files, browser plugin for online accounts | Statements, invoices and repositories, or the account open and signed in |
 
