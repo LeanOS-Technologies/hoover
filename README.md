@@ -101,4 +101,4 @@ From `People/` down, everything sits inside `venture/field-notes/`. Check `Sourc
 
 ## Licence
 
-Free for personal use and inside your own business. You may not sell it, repackage it for sale, offer it as a service or include it in a paid product. See the [licence](LICENSE).
+Free for personal use, your own business and client work. You may not resell it, offer it through a paid marketplace or service, or include it in a paid product. See the [licence](LICENSE).
