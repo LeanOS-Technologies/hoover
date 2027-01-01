@@ -18,6 +18,10 @@ Use scripts/core/hover.py for the first seven entries and scripts/core/hoover.py
 - 12. `prepare-adoption` — Adoption. Compare meaning and units at source and destination. Identify any loss and required acceptance before transfer. Read plans, properties.
 - 13. `export-venture` — Export. Pick a full private folder, approved selection, reference list or changes only. Verify included files and omissions. Split large deliveries only on request and check reassembly. Read base, members, result, sha256.
 - 14. `refresh-venture` — Refresh. Compare two dated sets. Distinguish edited, added, no longer accessible and explicitly withdrawn material. Revisit dependent decisions. Read adopted, assets, claims, clock, config, decisions, enterprise, files, questions, scope, tasks, uses.
+## People and conversations
+
+Run scripts/communications/mail.py with --provider linkedin, then scripts/business.py with --people, --conversations and, on later runs, --previous. See the [people guide](people/guide.md).
+
 ## How work happens
 
 - 1. `discover-operational-sources` — Locate evidence for each stage, working backwards from a finished customer outcome. Read inventory.

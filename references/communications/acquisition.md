@@ -1,6 +1,6 @@
 # Read interfaces
 
-One invocation covers one binding [provider, scope, route]. Provider is gmail or outlook. Scope must come from the verified account and grant, never mail content. Confirm the active account in the host before the first read and after any switch. A binding checks consistency of supplied data, it cannot authenticate an account. Separate delegated and shared mailboxes. The REST client addresses only the signed-in user. Keep inputs, outputs and opaque cursors private. A host with provider tools can operate without a shell.
+One invocation covers one binding [provider, scope, route]. Provider is gmail, outlook or linkedin. LinkedIn uses the browser route only, with the input in the [people guide](../people/guide.md). Scope must come from the verified account and grant, never mail content. Confirm the active account in the host before the first read and after any switch. A binding checks consistency of supplied data, it cannot authenticate an account. Separate delegated and shared mailboxes. The REST client addresses only the signed-in user. Keep inputs, outputs and opaque cursors private. A host with provider tools can operate without a shell.
 
 Use scripts/communications/mail.py ROUTE --provider PROVIDER --scope SCOPE --input PATH --out NEW_DIRECTORY. Optional --alias repeats for confirmed self addresses. --prior takes progress.json from the same scope and route. Identity of a search must remain stable between comparable runs. Never put a token into an input file.
 

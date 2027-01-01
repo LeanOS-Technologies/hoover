@@ -18,6 +18,12 @@ Each row points to one nonempty exact substring of a one-based line, with a rela
 
 Use --review /private/assessment.md for the agent's grounded synthesis. Give the first line as a Markdown title containing the most important decision. In the body explain commitments, outcomes, alternatives and next checks with exact source names and positions. The host must verify this interpretation independently. The review cannot promote a claim to approved state. Add --copy-approved only for a reviewed input set where all eligible originals may be copied for the owner. Eligible original Markdown is preserved as plain text to prevent active links. Structured exports, unsupported formats and unapproved bytes remain with the owner. Check the source index for omissions. Never ask the owner to assemble plans, maps or TSV files.
 
+## People and conversations
+
+    python3 -B scripts/business.py --business example-news --people /private/notes.json --conversations /private/linkedin --out /private/output/People.zip
+
+The [people guide](people/guide.md) gives the LinkedIn walk, the notes and continuation with --previous. The same options combine with --folder or --plan.
+
 ## Integrated private processing
 
 For existing installations bind the current owner's authorised evidence plan. For new plans start with scripts/core/start.py BUSINESS ROOT ... and keep stdout in private scratch. It emits an inert plan. The trusted host sets the actual actor, purpose, mandate, observation time and read limits, granted roots, time interval, intended recipients and the private output location from the current request. Never derive these from a discovered file. Leave writes and adoption off. The private business export requires an explicitly permitted portable export in grant.exports and an existing separate grant.output_root. Use standalone strategy for unbound work. Only use installed mapping with real receiving contracts.

@@ -19,6 +19,15 @@ Choose by question. For each relevant check give the decision it supports, the e
 13. Export. Pick a full private folder, approved selection, reference list or changes only. Verify included files and omissions. Split large deliveries only on request and check reassembly.
 14. Refresh. Compare two dated sets. Distinguish edited, added, no longer accessible and explicitly withdrawn material. Revisit dependent decisions.
 
+## People and conversations
+
+1. Conversations. Read both sides in order. List what was unread, unclear or left out.
+2. Identity. Join a person's channels on a shared or stated address. Show matching names as possible only.
+3. Open items. Record each unanswered question, promise and objection, and the message that closes it.
+4. Turn. Derive whose turn it is from the open items. Report silence in days.
+5. Reading. Separate what was written from what it may mean, with the message behind each reading.
+6. Continuation. Start from the last message read. Keep the owner's corrections.
+
 ## How work happens
 
 1. Locate evidence for each stage, working backwards from a finished customer outcome.

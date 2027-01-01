@@ -9,7 +9,18 @@ import zipfile
 from contextlib import closing
 from pathlib import Path, PurePosixPath
 
-from messages import base, check, decode, digest, gmail, headers, mime, outlook
+from messages import (
+    base,
+    chat,
+    check,
+    decode,
+    digest,
+    gmail,
+    headers,
+    mime,
+    outlook,
+    profile,
+)
 
 
 def host(ledger, requests, read, budget=100):
@@ -132,6 +143,64 @@ def browser(ledger, doc):
                 )
         if not seen or t.get("count", len(seen)) != len(seen):
             ledger.gap(k, "message count mismatch")
+    if not doc.get("exhausted"):
+        ledger.gap("browser", "sample or incomplete listing")
+
+
+def conversations(ledger, doc):
+    """LinkedIn conversations as displayed, windows ordered oldest first."""
+    check(doc["binding"] == ledger.binding, "wrong scope")
+    if doc.get("error"):
+        ledger.gap("browser", doc["error"])
+    for t in doc.get("threads", []):
+        k = t.get("id")
+        check(t.get("verified") is True and k, "unverified conversation")
+        check(k not in ledger.conversations, "conversation captured twice")
+        names = {}
+        for p in t["participants"]:
+            key = profile(p.get("profile"))
+            if key:
+                names[key] = p["name"]
+            else:
+                ledger.gap(k, "participant without a profile")
+        previous = []
+        seen = set()
+        joined = True
+        for window in t["windows"]:
+            check(window["thread"] == k, "conversation changed")
+            rows = [chat(m, k, names) for m in window["messages"]]
+            ids = [r["id"] for r in rows]
+            if len(set(ids)) != len(ids):
+                ledger.gap(k, "identical messages counted once")
+            if previous and not any(
+                previous[-n:] == ids[:n]
+                for n in range(1, min(len(previous), len(ids)) + 1)
+            ):
+                ledger.gap(k, "overlap missing")
+                joined = False
+            previous = ids
+            for m, r in zip(window["messages"], rows):
+                check(
+                    not r["author"] or r["author"][0] in names,
+                    "author is not a participant",
+                )
+                if not m.get("id"):
+                    ledger.gap(k, "local anchor")
+                seen.add(r["id"])
+                ledger.add(r)
+        if t.get("count", len(seen)) != len(seen):
+            ledger.gap(k, "message count mismatch")
+            joined = False
+        state = dict(
+            start=t.get("start") is True,
+            end=t.get("end") is True and bool(seen),
+            continuous=t.get("continuous") is True and joined,
+        )
+        if not all(state.values()):
+            ledger.gap(k, "partial boundaries")
+        ledger.conversations[k] = dict(
+            state, title=t.get("title") or ", ".join(names.values()), names=names
+        )
     if not doc.get("exhausted"):
         ledger.gap("browser", "sample or incomplete listing")
 

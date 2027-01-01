@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from adapters import browser, host, ingest
+from adapters import browser, conversations, host, ingest
 from evidence import Ledger
 from messages import check, decode, digest
 from remote import capture, client
@@ -20,7 +20,7 @@ def main():
         "route",
         choices=["native", "mcp", "browser", "api", "export", "local", "events"],
     )
-    a.add_argument("--provider", choices=["gmail", "outlook"], required=True)
+    a.add_argument("--provider", choices=["gmail", "outlook", "linkedin"], required=True)
     a.add_argument("--scope", required=True)
     a.add_argument("--alias", action="append", default=[])
     a.add_argument("--input", type=Path, required=True)
@@ -30,6 +30,7 @@ def main():
     a.add_argument("--readpst", action="store_true")
     a.add_argument("--live", action="store_true")
     q = a.parse_args()
+    check(q.provider != "linkedin" or q.route == "browser", "LinkedIn is read in the browser")
     check(
         q.input.exists()
         and not q.input.is_symlink()
@@ -50,7 +51,7 @@ def main():
         doc = decode(q.input.read_bytes())
         check(doc["binding"] == g.binding, "foreign input")
         if q.route == "browser":
-            browser(g, doc)
+            (conversations if q.provider == "linkedin" else browser)(g, doc)
         elif q.route in ("native", "mcp"):
             replies = iter(doc["responses"])
             pending = host(

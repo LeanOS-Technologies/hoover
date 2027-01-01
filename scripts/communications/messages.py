@@ -4,11 +4,12 @@ import base64
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email import policy
 from email.parser import BytesParser
 from email.utils import getaddresses, parsedate_to_datetime
 from html.parser import HTMLParser
+from urllib.parse import unquote
 
 
 def check(ok, msg):
@@ -170,6 +171,62 @@ def addresses(values):
             for _, a in getaddresses([str(addr(v)) for v in values])
             if "@" in a
         )
+    )
+
+
+def profile(value):
+    """One participant key per LinkedIn profile. Opaque member IDs are case sensitive."""
+    m = re.fullmatch(
+        r"(?i)(?:https?://)?(?:[a-z0-9-]+\.)?linkedin\.com/in/([^/?#\s]+)(?:[/?#]\S*)?|linkedin:([^/?#\s:]+)",
+        str(value or "").strip(),
+    )
+    if not m:
+        return None
+    slug = unquote(m[1] or m[2])
+    return "linkedin:" + (slug if slug.startswith("ACo") else slug.lower())
+
+
+def chat(m, thread, participants):
+    """A message between people on a channel without mail headers. Dates are as displayed."""
+    author = profile(m.get("author"))
+    text = m["body"].replace("\r\n", "\n").replace("\xa0", " ").strip()
+    day, clock = m.get("date"), m.get("time")
+    gaps = []
+    if not author:
+        gaps.append("missing author")
+    if day:
+        date.fromisoformat(day)
+    else:
+        gaps.append("date not shown")
+    if not text:
+        gaps.append("no independent text")
+    files = [file(n, None) for n in m.get("attachments", [])]
+    mid = m.get("id")
+    if not mid:
+        mid = "visible-" + digest([thread, author, day, clock, text, files])
+    return dict(
+        id=str(mid),
+        thread=str(thread),
+        internet_id=None,
+        subject="",
+        author=[author] if author else [],
+        sender=[],
+        to=sorted(p for p in participants if p != author),
+        cc=[],
+        reply_to=[],
+        in_reply_to=[],
+        references=[],
+        timestamp=None,
+        sent=None,
+        day=day,
+        clock=clock,
+        labels=[],
+        draft=bool(m.get("draft", False)),
+        automatic=bool(m.get("automatic", False)),
+        text=text,
+        quoted="",
+        attachments=files,
+        gaps=gaps,
     )
 
 

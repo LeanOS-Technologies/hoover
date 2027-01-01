@@ -22,7 +22,7 @@ def capture(folder, spec, rows, proof):
             in (
                 ("confluence", "notion")
                 if family == "workspaces"
-                else ("gmail", "outlook")
+                else ("gmail", "outlook", "linkedin")
             ),
             "unexpected provider",
         )

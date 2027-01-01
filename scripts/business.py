@@ -7,6 +7,7 @@ from pathlib import Path
 from publish import publish, allowed as formats, opaque
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
+import people
 from hoover import load, build, plain, allowed, check, FORMATS, overlaps, fingerprint
 
 
@@ -93,6 +94,8 @@ class Book:
         self.notes = []
         self.originals = []
         self.names = set()
+        self.findings = []
+        self.copies = {}
 
     def unique(self, name):
         p = Path(name)
@@ -152,12 +155,97 @@ class Book:
         )
 
 
+ROWS = 500
+ORDER = {"contradicted": 0, "confirmed": 1, "reported": 2, "outdated": 4, "not reviewed": 5, "not read": 6}
+PRIVATE = re.compile("(?i)secret|token|key|password|digest|auth|phone|email|iban|passport|account")
+
+
+def pieces(s, size=600):
+    """Whole sentences up to the size, so a long paragraph stays readable and complete."""
+    out = [""]
+    for part in re.split(r"(?<=[.!?;])\s+", " ".join(s.split())):
+        while len(part) > size:
+            cut = part.rfind(" ", 0, size)
+            cut = cut if cut > 0 else size
+            out.append(part[:cut])
+            part = part[cut:].strip()
+        if out[-1] and len(out[-1]) + len(part) >= size:
+            out.append("")
+        out[-1] = (out[-1] + " " + part).strip()
+    return [s for s in out if s]
+
+
+def passages(book, col, r):
+    """List every readable line and row, and every file that was not read. Nothing is left out silently."""
+    quoted = {
+        (e["source"], e["at"], " ".join((e.get("quote") or "").split()))
+        for c in r["claims"].values()
+        for e in c["evidence"]
+    }
+
+    def add(subject, about, says, status, source):
+        book.findings.append([subject, about, says, status, "", source])
+
+    seen = set()
+    for h, a in sorted(col.assets.items(), key=lambda pair: pair[1]["locations"][0]):
+        loc = a["locations"][0]
+        seen.update(a["locations"])
+        rows = col.rows.get(loc, {})
+        title = heading = label(Path(loc).stem)
+        if not rows:
+            add(title, "file", "The contents were not read. Open the original.", "not read", text(loc))
+            continue
+        if a.get("adapter_gap"):
+            add(title, "file", "Only a part was read. Check the original.", "not read", text(loc))
+        if loc.endswith("/records.json"):
+            add(title, "records", f"{len(rows)} collected records. Their findings are on the pages of this folder.", "not reviewed", text(loc))
+            continue
+        for n, (k, row) in enumerate(rows.items()):
+            where = f"{text(loc)}, {text(k)}"
+            if isinstance(row, dict) and set(row) == {"text"}:
+                line = str(row["text"]).strip()
+                mark = re.match(r"#{1,6}\s+(.+)", line) if a["extension"] == "md" else None
+                if mark:
+                    heading = text(mark[1])[:85]
+                    continue
+                if (loc, k, " ".join(line.split())) in quoted or not re.search(r"\w", line):
+                    continue
+                line = re.sub(r"^(?:[-*+]|\d+[.)])\s+", "", line)
+                for s in pieces(line):
+                    add(heading, "passage", s, "not reviewed", where)
+                continue
+            if n >= ROWS:
+                add(title, "rows", f"{len(rows) - n} more rows. Read the source.", "not reviewed", text(loc))
+                break
+            cells = []
+            for field, v in row.items() if isinstance(row, dict) else [("value", row)]:
+                if v is None or v == "":
+                    continue
+                if PRIVATE.search(str(field)):
+                    v = "withheld"
+                elif isinstance(v, (dict, list)):
+                    v = "see the source"
+                cells.append(label(field) + " — " + text(v))
+            for s in pieces(" · ".join(cells)):
+                add(title, "row", s, "not reviewed", where)
+    for loc, v in sorted(r["coverage"].items()):
+        if loc not in seen and v["status"] not in ("read", "enumerated", "excluded"):
+            add(label(Path(loc).stem), "file", "Not read: " + label(v["status"]) + ".", "not read", text(loc))
+
+
+def copies(book, source):
+    """Where the cited files are in this folder; empty when a file stayed at its source."""
+    found = (book.copies.get(s) or book.copies.get(s.rsplit(", ", 1)[0]) for s in source.split(" · "))
+    return " · ".join(dict.fromkeys(s for s in found if s))
+
+
 def documents(book, col, r, copy):
     listing = []
     headings = []
     sections = []
     observed = []
     sampled = set()
+    passages(book, col, r)
     for h, a in sorted(col.assets.items(), key=lambda pair: pair[1]["locations"][0]):
         loc = a["locations"][0]
         p = col.paths[h]
@@ -167,7 +255,7 @@ def documents(book, col, r, copy):
         title = label(Path(loc).stem)
         status = "read" if rows else "contents unverified"
         if a.get("adapter_gap"):
-            status = "partial extraction, check original"
+            status = "partial extraction, check original" if rows else "not read"
         if ext in ("md", "txt"):
             lines = [(k, v.get("text", "").strip()) for k, v in rows.items()]
             first = next((v[2:] for k, v in lines if v.startswith("# ")), None)
@@ -206,7 +294,7 @@ def documents(book, col, r, copy):
                 if len(v) > 650 or not v or v.startswith(("#", "!")):
                     continue
                 if not topics and re.search(
-                    r"(?i)\b(due|signed|agree|paid|approved|invoice|payment|availability|booking|schedule|supplies|deliver|places|sponsor)\b",
+                    r"(?i)\b(due|signed|agree(?:d|s|ment|ments)?|pays?|paid|approved?|invoices?|invoiced|payments?|availability|book(?:ed|ings?)|schedul(?:e|es|ed)|suppl(?:y|ies|ied)|deliver(?:s|ed|y|ies)?|places?|placed|sponsor(?:s|ed|ship)?|prices?|costs?|owes?|owed|promised?)\b",
                     v,
                 ):
                     observed.append(f"{text(v)} — {source}, {k}")
@@ -224,7 +312,7 @@ def documents(book, col, r, copy):
                 if any(e["source"] == loc for e in x["evidence"])
             ]
             props = {x["property"]: x for x in related}
-            for key, area, description in [
+            for key, area, suffix in [
                 ("instrument", "Agreements", "Terms"),
                 ("receipt", "Agreements", "Signature-evidence"),
                 ("request", "Enquiries", "Enquiry"),
@@ -233,7 +321,7 @@ def documents(book, col, r, copy):
             ]:
                 if key in props:
                     category = area
-                    base = str(props[key]["subject"]) + "-" + description
+                    base = str(props[key]["subject"]) + "-" + suffix
                     break
             filename = book.unique(
                 "Originals/"
@@ -247,6 +335,7 @@ def documents(book, col, r, copy):
             dest.parent.mkdir(parents=True, exist_ok=True)
             with dest.open("xb") as stream:
                 check(fingerprint(p, a["size"], stream)[0] == h, "Original changed")
+            book.copies[text(loc)] = filename
             book.originals.append(
                 f"[{title} · {label(Path(loc).parent.name)}]({filename})"
             )
@@ -295,6 +384,32 @@ def facts(book, r, b):
     properties = defaultdict(list)
     todo = []
     priority = []
+    said = defaultdict(set)
+    for c in r["claims"].values():
+        if c["active"]:
+            said[c["resolved"] or c["subject"], c["property"]].add(str(c["value"]))
+    for c in sorted(r["claims"].values(), key=lambda c: (str(c["resolved"] or c["subject"]), c["property"])):
+        key = c["resolved"] or c["subject"], c["property"]
+        val = c["value"]
+        long = isinstance(val, (dict, list)) or len(str(val)) > 1300
+        status = (
+            "outdated"
+            if not c["active"]
+            else "contradicted"
+            if len(said[key]) > 1 and key[1] != "reply"
+            else c.get("disposition")
+            or {"accepted": "confirmed", "confirmation": "confirmed", "hypothesis": "assumed"}.get(c["kind"], "reported")
+        )
+        book.findings.append(
+            [
+                key[0],
+                label(key[1]),
+                "Too long for this list. Read the source." if long else c["evidence"][0].get("quote") or val,
+                label(status),
+                (c.get("valid_from") or "")[:10],
+                " · ".join(dict.fromkeys(text(e["source"]) + ", " + text(e["at"]) for e in c["evidence"])),
+            ]
+        )
     for c in r["claims"].values():
         val = c["value"]
         if (
@@ -582,10 +697,19 @@ def domains(book, b):
         book.page(domain.title() + "/Review.md", domain.title() + " review", lines)
 
 
+def relationships(book, args, business, now):
+    from sources import parse, read
+
+    notes = parse(read(args.people, 16000000))
+    people.write(
+        book, args.conversations, notes, args.previous, business, now[:10], text, slug
+    )
+
+
 def main():
     os.umask(0o077)
     ap = argparse.ArgumentParser()
-    source = ap.add_mutually_exclusive_group(required=True)
+    source = ap.add_mutually_exclusive_group()
     source.add_argument("--folder", type=plain)
     source.add_argument("--plan", type=plain)
     ap.add_argument("--business")
@@ -594,7 +718,27 @@ def main():
     ap.add_argument("--title")
     ap.add_argument("--review", type=plain)
     ap.add_argument("--anchors", type=plain)
+    ap.add_argument("--people", type=plain, help="reviewed notes on people")
+    ap.add_argument("--conversations", type=plain, action="append", default=[])
+    ap.add_argument("--previous", type=plain, help="earlier folder or ZIP")
     args = ap.parse_args()
+    check(args.folder or args.plan or args.people, "Supply a folder, plan or people")
+    check(
+        args.people or not (args.conversations or args.previous),
+        "Supply the notes on people",
+    )
+    if not (args.folder or args.plan):
+        check(args.business, "Supply a business slug")
+        check(not (args.anchors or args.review), "Anchors and review need a folder")
+        with tempfile.TemporaryDirectory(dir=args.out.parent) as d:
+            folder = Path(d) / "book"
+            folder.mkdir()
+            book = Book(folder)
+            now = datetime.now().astimezone().isoformat()
+            relationships(book, args, args.business, now)
+            book.finish(text(args.title or label(args.business).title()), now[:10])
+            print(publish(folder, args.business, args.out), "business files checked")
+        return
     if args.folder:
         check(args.business, "Supply a business slug")
         c = source_plan(args.folder, args.business, args.out)
@@ -658,11 +802,19 @@ def main():
         folder = Path(d) / "book"
         folder.mkdir()
         book = Book(folder)
+        if args.people:
+            relationships(book, args, c["venture"], c["as_of"])
         facts(book, r, b)
         if b.get("operations"):
             operations(book, b["operations"])
         domains(book, b)
         documents(book, cl, r, args.copy_approved)
+        book.table(
+            "Findings.csv",
+            "Every finding with its status and source",
+            ["Subject", "About", "What it says", "Status", "Valid from", "Source", "Copy"],
+            [row + [copies(book, row[5])] for row in sorted(book.findings, key=lambda row: ORDER.get(row[3], 3))],
+        )
         if args.review:
             from sources import read
 

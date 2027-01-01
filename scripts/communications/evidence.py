@@ -39,9 +39,13 @@ def identity(r):
 
 class Ledger:
     def __init__(self, provider, scope, route, aliases=()):
-        check(provider in ("gmail", "outlook") and scope.strip(), "missing binding")
+        check(
+            provider in ("gmail", "outlook", "linkedin") and scope.strip(),
+            "missing binding",
+        )
         self.binding = [provider, scope, route]
         self.mail = {}
+        self.conversations = {}
         self.locations = defaultdict(list)
         self.gaps = []
         self.duplicates = 0
@@ -135,6 +139,10 @@ class Ledger:
                 a = parent[a]
             seen.update(path)
         tkey = lambda a: (by[a]["timestamp"] or "~", a)
+        if self.binding[0] == "linkedin":
+            # Displayed order is the only order. Dates carry no offset.
+            place = {a: i for i, a in enumerate(self.mail)}
+            tkey = lambda a: (place[a], a)
         for keys in threads.values():
             keys.sort(key=tkey)
         adjacent = defaultdict(set)
@@ -177,7 +185,11 @@ class Ledger:
             changed=sorted(a for a in state.keys() & old.keys() if state[a] != old[a]),
             unobserved=sorted(old.keys() - state.keys()),
         )
+        extra = {}
+        if self.binding[0] == "linkedin":
+            extra["conversations"] = self.conversations
         return dict(
+            **extra,
             binding=self.binding,
             messages=rows,
             locations=self.locations,
@@ -271,7 +283,7 @@ def assertions(by, claims):
             )
             check(
                 not r["automatic"]
-                and [c["actor"].lower()] == r["author"]
+                and [c["actor"].lower()] == [x.lower() for x in r["author"]]
                 and c["authority"].strip().lower()
                 not in ("unknown", "unverified", "none", "n/a"),
                 "check speaker and authority",

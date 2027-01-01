@@ -1,6 +1,6 @@
 ---
 name: hoover
-description: "Turn scattered business records into an organised, downloadable business folder with readable documents, preserved originals, open commitments and source links. Use for business reconstruction, AI conversation history, email, workspaces, local folders, operations, public presence, finance, technology or a LeanOS handover."
+description: "Turn scattered business records into an organised, downloadable business folder with readable documents, preserved originals, open commitments and source links. Use for business reconstruction, AI conversation history, LinkedIn conversations and other contacts, email, workspaces, local folders, operations, public presence, finance, technology or a LeanOS handover."
 ---
 
 # Hoover
@@ -15,7 +15,7 @@ Read [business methods](references/methods.md). Select by the owner's question. 
 
 ## Run Hoover
 
-Select [conversation history](references/sessions/guide.md), [workspace records](references/workspaces/guide.md) or [correspondence](references/communications/guide.md) whenever applicable. These guides describe private intake only. Never deliver reader logs or machine captures as the business folder.
+Select [conversation history](references/sessions/guide.md), [workspace records](references/workspaces/guide.md), [people and conversations](references/people/guide.md) or [correspondence](references/communications/guide.md) whenever applicable. Use people and conversations for LinkedIn, and whenever the owner wants to know who they are talking to and where it stands. These guides describe private intake only. Never deliver reader logs or machine captures as the business folder.
 
 Use [execution](references/run.md) and [command map](references/commands.md) for repeatable work. Run scripts/business.py from approved raw evidence when code execution is available. For larger jobs use the authorised case mode for multi-source joins, operating history and domain calculations. For plain text add anchored observations and your own grounded owner review. Never settle for a source inventory when substantive records are readable. Verify decision-changing conclusions against underlying evidence. If a finding needs interpretation, make it explicit in the owner review and regenerate the folder. For an existing business use current owner-provided destinations. Keep all outputs separate from the installed skill.
 

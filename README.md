@@ -17,6 +17,7 @@ Hoover is a skill you install in Claude or ChatGPT, in the browser or in the des
 | To examine | Use | Give access to |
 | --- | --- | --- |
 | **AI conversations** | Browser plugin | The Claude, ChatGPT or Grok account, open and signed in |
+| **LinkedIn conversations** | Browser plugin | LinkedIn, open and signed in |
 | **Workspaces** | Browser plugin | Notion or Confluence, open and signed in |
 | **Public presence** | Browser plugin | Your website and public profiles |
 | **Email** | Browser or desktop app | Your mailbox, connected to your AI |
@@ -33,6 +34,10 @@ Start with one source and add others later.
 **AI conversations**, with the browser plugin
 
 > Hoover my Claude conversations about sponsor pricing. Separate my decisions from the assistant’s suggestions. List anything you couldn’t read.
+
+**LinkedIn conversations**, with the browser plugin
+
+> Hoover my LinkedIn conversations from this month about the newsletter. Show who is waiting for me, what each person needs and what we promised each other. Leave unread chats unopened.
 
 **Email**, with the mailbox connected
 
@@ -51,6 +56,7 @@ Start with one source and add others later.
 | Area | Questions |
 | --- | --- |
 | **AI conversations** | What was proposed, decided, changed or left unresolved? |
+| **People** | Who am I talking to, what do they need, what is open and whose turn is it? |
 | **Workspaces** | Which plans, policies and responsibilities are documented? |
 | **Email** | Who agreed to what, on which terms and by when? |
 | **Operations** | How does work actually happen? Where did it stall? |
@@ -67,6 +73,8 @@ One private ZIP. Extract it and open `Start-Here.html`. Keep the folder together
 | --- | --- |
 | `Start-Here.html` | Read the overview offline and follow links to supporting records |
 | `venture/field-notes/Start-Here.md` | Open the same business overview in a text editor |
+| `People/` | See each relationship: the story, open questions and whose turn it is |
+| `Findings.csv` | Filter everything found by subject and status, with its source and its copy in the folder, and see which files were not read |
 | `Agreements/` and `Enquiries/` | Distinguish signed commitments from prospective deals |
 | `Operations/Results.md` | Review completion, delays and unresolved work |
 | `Operations/Follow-up.csv` | Filter open cases by owner or deadline in a spreadsheet |
@@ -74,7 +82,7 @@ One private ZIP. Extract it and open `Start-Here.html`. Keep the folder together
 | `Originals/` | Inspect approved copies of supporting documents |
 | `Open-questions.md` and `Sources.md` | See what remains uncertain and what was examined |
 
-From `Agreements/` down, everything sits inside `venture/field-notes/`. Check `Sources.md` before drawing conclusions: a missing section can mean the source was not available.
+From `People/` down, everything sits inside `venture/field-notes/`. Check `Sources.md` before drawing conclusions: a missing section can mean the source was not available.
 
 ## Privacy and limits
 
@@ -82,12 +90,13 @@ From `Agreements/` down, everything sits inside `venture/field-notes/`. Check `S
 - It does not send messages, make payments, publish or change your records.
 - The ZIP can contain confidential documents and has no password. Review it before sharing.
 - Some images, audio and video need extra tools in your AI. Ask what it could not examine.
-- To update, supply the previous folder and the new records.
+- To update, supply the previous folder and the new records. For people, Hoover continues from the last message it read and keeps your corrections.
+- LinkedIn restricts tools that read its pages. Hoover reads only the conversations you ask for, in your own browser. Whether to use it there is your decision.
 
 ## Technical notes
 
 - The bundled tools need Python 3.11 or later on macOS, Linux or Windows with WSL. Without code execution, your AI follows the written methods and skips the calculations and archive checks.
-- Hoover works without LeanOS. If you have LeanOS, it can prepare documents for it.
+- Hoover works without LeanOS. If you have LeanOS, unpack the ZIP into `venture/{your venture}/intake/{date}/` in your LeanOS folder and ask for `/run-workflow import-business`.
 - Start reading at [`SKILL.md`](SKILL.md). The methods are in [`references/methods.md`](references/methods.md) and all 127 operations in [`references/commands.md`](references/commands.md).
 
 ## Licence
